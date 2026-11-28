@@ -17,8 +17,13 @@ const authMiddleware = (
   req: Request,
   res: Response,
   next: NextFunction
-) => {
+)  => {
+   
+
   const authHeader = req.headers.authorization;
+    console.log("AUTH MIDDLEWARE HIT");
+    console.log("AUTH HEADER:", authHeader ? "Received" : "Missing");
+
 
   if (!authHeader) {
     const error: any = new Error("Unauthorized");
@@ -29,6 +34,7 @@ const authMiddleware = (
   const token = authHeader.startsWith("Bearer ")
     ? authHeader.slice(7)
     : authHeader;
+  console.log("AUTH HEADER:", authHeader);
 
   try {
     const decoded = jwt.verify(token, env.JWT_SECRET);
