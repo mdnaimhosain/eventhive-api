@@ -1,6 +1,10 @@
 
-import { createEvents } from "./event.repository";
-
+import {
+  createEvents,
+  getAllEvents,
+  getEventById,
+  updateEvent,
+} from "./event.repository";
 const createEvent = async (
   title: string,
   description: string,
@@ -24,5 +28,34 @@ const createEvent = async (
 
   return event;
 };
+const getEvent = async(search?:string)=>{
+return getAllEvents(search)
+}
+const getEventsDetails = async(id:number)=>{
+return await getEventById(id)
+}
 
-export { createEvent };
+const updateEventDetails = async (
+  id: number,
+  data: {
+    title?: string;
+    description?: string;
+    category?: string;
+    date?: string;
+    location?: string;
+    total_seats?: number;
+    price?: number;
+  }
+) => {
+  return await updateEvent(
+    id,
+    data.title,
+    data.description,
+    data.category,
+    data.date,
+    data.location,
+    data.total_seats,
+    data.price
+  );
+};
+export { createEvent,getEvent,getEventsDetails,updateEventDetails};
