@@ -1,9 +1,9 @@
-
 import {
   createEvents,
   getAllEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 } from "./event.repository";
 const createEvent = async (
   title: string,
@@ -58,4 +58,7 @@ const updateEventDetails = async (
     data.price
   );
 };
-export { createEvent,getEvent,getEventsDetails,updateEventDetails};
+const deleteEventsDetails = async(id:number)=>{
+    return await deleteEvent(id)
+}
+export { createEvent,getEvent,getEventsDetails,updateEventDetails,deleteEventsDetails};

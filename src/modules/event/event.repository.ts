@@ -95,5 +95,20 @@ const updateEvent = async (
 
   return result.rows[0];
 };
+const deleteEvent = async (id: number) => {
+  const result = await pool.query(
+    `DELETE FROM events
+     WHERE id = $1
+     AND NOT EXISTS (
+       SELECT 1 FROM bookings
+       WHERE event_id = $1
+       AND status = 'confirmed'
+     )
+     RETURNING id`,
+    [id]
+  );
 
-export {createEvents,getAllEvents,getEventById,updateEvent};
+  return result.rows[0];
+};
+
+export {createEvents,getAllEvents,getEventById,updateEvent,deleteEvent};

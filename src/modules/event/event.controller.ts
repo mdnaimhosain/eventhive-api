@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import {
   createEvent,
+  deleteEventsDetails,
   getEvent,
   getEventsDetails,
   updateEventDetails,
@@ -173,10 +174,59 @@ const updateEventController = async (
     next(error);
   }
 };
+const deleteEventController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      const error: any = new Error("Invalid event ID");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const existingEvent = await getEventsDetails(id);
+
+    if (!existingEvent) {
+      const error: any = new Error("Event not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    if (existingEvent.organizer_id !== req.user!.id) {
+      const error: any = new Error("Forbidden");
+      error.statusCode = 403;
+      throw error;
+    }
+
+    const deletedEvent = await deleteEventsDetails(id);
+
+    if (!deletedEvent) {
+      const error: any = new Error(
+        "Cannot delete event with confirmed bookings"
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export {
   createEventsController,
   getEventsController,
   getEventDetailsController,
   updateEventController,
+  deleteEventController,
+  
 };

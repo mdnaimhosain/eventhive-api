@@ -8,6 +8,7 @@ import {
   getEventsController,
   getEventDetailsController,
   updateEventController,
+  deleteEventController,
 } from "./event.controller";
 
 const router = Router();
@@ -19,5 +20,7 @@ router.get("/:id", getEventDetailsController);
 router.post("/", authMiddleware, organizerMiddleware, createEventsController);
 
 router.patch("/:id",authMiddleware,organizerMiddleware,updateEventController);
+
+router.delete("/:id",authMiddleware,organizerMiddleware,deleteEventController);
 
 export default router;
