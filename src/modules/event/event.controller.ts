@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import appError from "../../utils/appError";
 import {
   createEvent,
   deleteEventsDetails,
@@ -72,17 +73,13 @@ const getEventDetailsController = async (
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      const error: any = new Error("Invalid event ID");
-      error.statusCode = 400;
-      throw error;
+      throw new appError("Invalid event ID", 400);
     }
 
     const event = await getEventsDetails(id);
 
     if (!event) {
-      const error: any = new Error("Event not found");
-      error.statusCode = 404;
-      throw error;
+      throw new appError("Event not found", 404);
     }
 
     res.status(200).json({
@@ -104,9 +101,7 @@ const updateEventController = async (
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      const error: any = new Error("Invalid event ID");
-      error.statusCode = 400;
-      throw error;
+      throw new appError("Invalid event ID", 400);
     }
 
     const {
@@ -128,23 +123,17 @@ const updateEventController = async (
       total_seats === undefined &&
       price === undefined
     ) {
-      const error: any = new Error("At least one field is required");
-      error.statusCode = 400;
-      throw error;
+      throw new appError("At least one field is required", 400);
     }
 
     const existingEvent = await getEventsDetails(id);
 
     if (!existingEvent) {
-      const error: any = new Error("Event not found");
-      error.statusCode = 404;
-      throw error;
+      throw new appError("Event not found", 404);
     }
 
     if (existingEvent.organizer_id !== req.user!.id) {
-      const error: any = new Error("Forbidden");
-      error.statusCode = 403;
-      throw error;
+      throw new appError("Forbidden", 403);
     }
 
     const event = await updateEventDetails(id, {
@@ -158,11 +147,10 @@ const updateEventController = async (
     });
 
     if (!event) {
-      const error: any = new Error(
-        "Total seats cannot be less than confirmed bookings"
+      throw new appError(
+        "Total seats cannot be less than confirmed bookings",
+        400
       );
-      error.statusCode = 400;
-      throw error;
     }
 
     res.status(200).json({
@@ -174,6 +162,7 @@ const updateEventController = async (
     next(error);
   }
 };
+
 const deleteEventController = async (
   req: Request,
   res: Response,
@@ -183,33 +172,26 @@ const deleteEventController = async (
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
-      const error: any = new Error("Invalid event ID");
-      error.statusCode = 400;
-      throw error;
+      throw new appError("Invalid event Id", 400);
     }
 
     const existingEvent = await getEventsDetails(id);
 
     if (!existingEvent) {
-      const error: any = new Error("Event not found");
-      error.statusCode = 404;
-      throw error;
+      throw new appError("Event not found", 404);
     }
 
     if (existingEvent.organizer_id !== req.user!.id) {
-      const error: any = new Error("Forbidden");
-      error.statusCode = 403;
-      throw error;
+      throw new appError("Forbidden", 403);
     }
 
     const deletedEvent = await deleteEventsDetails(id);
 
     if (!deletedEvent) {
-      const error: any = new Error(
-        "Cannot delete event with confirmed bookings"
+      throw new appError(
+        "Cannot delete event with confirmed bookings",
+        400
       );
-      error.statusCode = 400;
-      throw error;
     }
 
     res.status(200).json({
@@ -228,5 +210,4 @@ export {
   getEventDetailsController,
   updateEventController,
   deleteEventController,
-  
 };

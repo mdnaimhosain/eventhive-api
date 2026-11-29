@@ -1,10 +1,17 @@
-import {Request,Response, NextFunction } from "express";
+import { Request, Response, NextFunction } from "express";
+import appError from "../utils/appError";
 
-const errorMiddleWare = (err:any,req:Request,res:Response,next:NextFunction)=>{
+const errorMiddleWare = (
+  err: any,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const statusCode = err instanceof appError ? err.statusCode : 500;
 
-res.status(err.statusCode || 500).json({
+  res.status(statusCode).json({
     success: false,
-    message: err.message  || "Internal Server Error",
+    message: err.message || "Internal Server Error",
   });
 };
 

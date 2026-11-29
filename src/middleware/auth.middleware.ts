@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
+import appError from "../utils/appError";
 
 declare global {
   namespace Express {
@@ -17,61 +18,46 @@ const authMiddleware = (
   req: Request,
   res: Response,
   next: NextFunction
-)  => {
-   
-
+) => {
   const authHeader = req.headers.authorization;
-    console.log("AUTH MIDDLEWARE HIT");
-    console.log("AUTH HEADER:", authHeader ? "Received" : "Missing");
-
 
   if (!authHeader) {
-    const error: any = new Error("Unauthorized");
-    error.statusCode = 401;
-    return next(error);
+    return next(new appError("Unauthorized", 401));
   }
 
   const token = authHeader.startsWith("Bearer ")
     ? authHeader.slice(7)
     : authHeader;
-  console.log("AUTH HEADER:", authHeader);
 
   try {
     const decoded = jwt.verify(token, env.JWT_SECRET);
 
     if (typeof decoded !== "object" || decoded === null) {
-      const error: any = new Error("Unauthorized");
-      error.statusCode = 401;
-      return next(error);
+      return next(new appError("Unauthorized", 401));
     }
 
     req.user = {
       id: Number(decoded.id),
       role: decoded.role as "attendee" | "organizer",
-      
     };
-
 
     next();
   } catch (error) {
-    const authError: any = new Error("Unauthorized");
-    authError.statusCode = 401;
-    next(authError);
+    next(new appError("Unauthorized", 401));
   }
 };
 
 const organizerMiddleware = (
-    req:Request,
-    res:Response,
-    next:NextFunction
-) =>{
-    if(req.user?.role !=="organizer"){
-        const error:any = new Error("Forbidden")
-        error.statusCode=403
-        return next(error)
-    }
-    next()
-}
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (req.user?.role !== "organizer") {
+    return next(new appError("Forbidden", 403));
+  }
 
-export default authMiddleware
-export{organizerMiddleware}
+  next();
+};
+
+export default authMiddleware;
+export { organizerMiddleware };

@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
-// import jwt from "jsonwebtoken";
 import { createUser, getUserByEmail } from "./auth.repository";
 import { env } from "../../config/env";
+import appError from "../../utils/appError";
 import jwt, { type SignOptions } from "jsonwebtoken";
 
 const signup = async (
@@ -13,9 +13,9 @@ const signup = async (
   const existingUser = await getUserByEmail(email);
 
   if (existingUser) {
-  const error: any = new Error("Email already registered");
-  error.statusCode = 409;
-  throw error;
+ 
+throw new appError("Email already registered", 409);
+
 }
 
   const hashedPassword = await bcrypt.hash(password, 10);
@@ -33,11 +33,9 @@ const signup = async (
 const login = async (email: string, password: string) => {
   const user = await getUserByEmail(email);
 
-  if (!user || !(await bcrypt.compare(password, user.password))) {
-    const error: any = new Error("Invalid Email Or Password");
-    error.statusCode = 401;
-    throw error;
-  }
+ if (!user || !(await bcrypt.compare(password, user.password))) {
+  throw new appError("Invalid Email Or Password", 401);
+}
 
   const options: SignOptions = {
   expiresIn: env.JWT_EXPIRES_IN as NonNullable<SignOptions["expiresIn"]>,
