@@ -48,7 +48,9 @@ const authMiddleware = (
     req.user = {
       id: Number(decoded.id),
       role: decoded.role as "attendee" | "organizer",
+      
     };
+
 
     next();
   } catch (error) {
