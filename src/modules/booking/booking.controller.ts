@@ -14,12 +14,24 @@ const createBookingController = async (
   try {
     const { event_id, tickets_booked } = req.body;
 
+    const errors: { field: string; message: string }[] = [];
+
     if (!Number.isInteger(event_id) || event_id <= 0) {
-      throw new appError("Invalid Event ID", 400);
+      errors.push({
+        field: "event_id",
+        message: "Invalid Event ID",
+      });
     }
 
     if (!Number.isInteger(tickets_booked) || tickets_booked < 1) {
-      throw new appError("Must be at least 1", 400);
+      errors.push({
+        field: "tickets_booked",
+        message: "Must be at least 1",
+      });
+    }
+
+    if (errors.length > 0) {
+      throw new appError("Validation Error", 400, errors);
     }
 
     const booking = await createbookingDetails(
@@ -64,8 +76,17 @@ const cancellBookingController = async (
   try {
     const id = Number(req.params.id);
 
+    const errors: { field: string; message: string }[] = [];
+
     if (!Number.isInteger(id) || id <= 0) {
-      throw new appError("Invalid Booking ID", 400);
+      errors.push({
+        field: "id",
+        message: "Invalid Booking ID",
+      });
+    }
+
+    if (errors.length > 0) {
+      throw new appError("Validation Error", 400, errors);
     }
 
     const booking = await cancellBookingsDetails(
@@ -82,6 +103,7 @@ const cancellBookingController = async (
     next(error);
   }
 };
+
 
 export {
   createBookingController,

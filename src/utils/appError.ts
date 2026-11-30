@@ -1,8 +1,17 @@
-class appError extends Error{
-    statusCode:number;
-    constructor(message:string,statusCode:number){
-        super(message);
-        this.statusCode = statusCode
-    }
+
+class appError extends Error {
+  statusCode: number;
+  errors: { field: string; message: string }[] | undefined;
+
+  constructor(
+    message: string,
+    statusCode: number,
+    errors?: { field: string; message: string }[]
+  ) {
+    super(message);
+    this.statusCode = statusCode;
+    this.errors = errors;
+  }
 }
+
 export default appError;

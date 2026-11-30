@@ -1,3 +1,4 @@
+
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
@@ -29,15 +30,25 @@ const authMiddleware = (
     ? authHeader.slice(7)
     : authHeader;
 
+  if (!token.trim()) {
+    return next(new appError("Unauthorized", 401));
+  }
+
   try {
     const decoded = jwt.verify(token, env.JWT_SECRET);
 
-    if (typeof decoded !== "object" || decoded === null) {
+    if (
+      typeof decoded !== "object" ||
+      decoded === null ||
+      !Number.isInteger(decoded.id) ||
+      decoded.id <= 0 ||
+      !["attendee", "organizer"].includes(decoded.role)
+    ) {
       return next(new appError("Unauthorized", 401));
     }
 
     req.user = {
-      id: Number(decoded.id),
+      id: decoded.id,
       role: decoded.role as "attendee" | "organizer",
     };
 
@@ -61,3 +72,4 @@ const organizerMiddleware = (
 
 export default authMiddleware;
 export { organizerMiddleware };
+
