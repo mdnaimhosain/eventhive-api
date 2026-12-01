@@ -92,22 +92,23 @@ eventhive-api/
 │   │
 │   ├── modules/
 │   │   ├── auth/
-│   │   │   ├── auth.route.ts
-│   │   │   ├── auth.controller.ts
-│   │   │   ├── auth.service.ts
-│   │   │   └── auth.repository.ts
+│   │   │   ├── 
+             auth.controller.ts
+│   │   │   ├── auth.repository.ts
+│   │   │   ├── auth.routs.ts
+│   │   │   └── auth.service.ts
 │   │   │
 │   │   ├── event/
-│   │   │   ├── event.route.ts
 │   │   │   ├── event.controller.ts
-│   │   │   ├── event.service.ts
-│   │   │   └── event.repository.ts
+│   │   │   ├── event.repository.ts
+│   │   │   ├── event.routs.ts
+│   │   │   └── event.service.ts
 │   │   │
 │   │   └── booking/
-│   │       ├── booking.route.ts
 │   │       ├── booking.controller.ts
-│   │       ├── booking.service.ts
-│   │       └── booking.repository.ts
+│   │       ├── booking.repository.ts
+│   │       ├── booking.routs.ts
+│   │       └── booking.service.ts
 │   │
 │   ├── utils/
 │   │   └── appError.ts
@@ -495,7 +496,5 @@ Validation errors follow this response structure:
 
 ## GitHub Repository
 
-**Repository:** <GITHUB_REPOSITORY_URL>
+**Repository:** https://github.com/mdnaimhosain/eventhive-api
 
----
-Thank you for visiting EventHive API!
