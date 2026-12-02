@@ -1,3 +1,10 @@
 node_modules/
 .env
 dist/
+
+# TypeScript generated output
+src/**/*.js
+src/**/*.js.map
+src/**/*.d.ts
+src/**/*.d.ts.map
+.vercel

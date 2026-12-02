@@ -498,3 +498,10 @@ Validation errors follow this response structure:
 
 **Repository:** https://github.com/mdnaimhosain/eventhive-api
 
+## Video: 1,  https://drive.google.com/file/d/1uFsjxDXx6g4OIBtZ-orR7-ptr6UT5MWH/view?usp=sharing
+
+## Video: 2,  https://drive.google.com/file/d/1_un_Bhj2phTIaPtqOHZidrjrvO0lnbL_/view?usp=sharing
+
+
+## Varcel: https://eventhive-api-ocp5.vercel.app/
+
