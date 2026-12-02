@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "dist/server.js",
+  "engines": {
+    "node": ">=22 <23 || >=24 <25"
+  },
   "scripts": {
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
