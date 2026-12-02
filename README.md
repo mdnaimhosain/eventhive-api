@@ -505,3 +505,5 @@ Validation errors follow this response structure:
 
 ## Varcel: https://eventhive-api-ocp5.vercel.app/
 
+<!-- Assignment Done -->
+
