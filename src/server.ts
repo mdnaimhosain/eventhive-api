@@ -1,14 +1,11 @@
 
-import app from "./app";
-import { env } from "./config/env";
-import pool from "./config/db";
+import app, { ensureDatabase } from "./app";
+import { config } from "./config/env";
 
 const startServer = async () => {
-  await pool.query("SELECT NOW()");
-  console.log("Database Connected Successfully");
-
-  app.listen(env.PORT, () => {
-    console.log(`Server is running successfully on port ${env.PORT}`);
+  await ensureDatabase();
+  app.listen(config.port, () => {
+    console.log(`Server is running successfully on port ${config.port}`);
   });
 };
 

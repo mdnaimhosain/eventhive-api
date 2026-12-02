@@ -1,4 +1,4 @@
-import pool from "../../config/db";
+import {pool} from "../../config/db";
 
 const createEvents = async(
     title: string,
@@ -52,45 +52,74 @@ const getEventById = async (id: number) => {
 
 const updateEvent = async (
   id: number,
-  title: string | undefined,
-  description: string | undefined,
-  category: string | undefined,
-  date: string | undefined,
-  location: string | undefined,
-  total_seats: number | undefined,
-  price: number | undefined
+  data: {
+    title?: string;
+    description?: string;
+    category?: string;
+    date?: string;
+    location?: string;
+    total_seats?: number;
+    price?: number;
+  }
 ) => {
+  const fields = [
+    ["title", data.title],
+    ["description", data.description],
+    ["category", data.category],
+    ["date", data.date],
+    ["location", data.location],
+    ["total_seats", data.total_seats],
+    ["price", data.price],
+  ] as const;
+  const values: (string | number)[] = [];
+  const assignments: string[] = [];
+  let totalSeatsParameter: number | undefined;
+
+  for (const [column, value] of fields) {
+    if (value === undefined) {
+      continue;
+    }
+
+    values.push(value);
+    const parameter = values.length;
+    assignments.push(`${column} = $${parameter}`);
+
+    if (column === "total_seats") {
+      totalSeatsParameter = parameter;
+    }
+  }
+
+  if (assignments.length === 0) {
+    return undefined;
+  }
+
+  values.push(id);
+  const idParameter = values.length;
+  const soldTickets = `(
+    SELECT COALESCE(SUM(tickets_booked), 0)
+    FROM bookings
+    WHERE event_id = $${idParameter} AND status = 'confirmed'
+  )`;
+
+  if (totalSeatsParameter !== undefined) {
+    assignments.push(
+      `available_seats = $${totalSeatsParameter} - ${soldTickets}`
+    );
+  }
+
+  const seatCondition =
+    totalSeatsParameter === undefined
+      ? ""
+      : `AND $${totalSeatsParameter} >= ${soldTickets}`;
+
   const result = await pool.query(
     `UPDATE events
-     SET
-       title = COALESCE($1, title),
-       description = COALESCE($2, description),
-       category = COALESCE($3, category),
-       date = COALESCE($4, date),
-       location = COALESCE($5, location),
-       total_seats = COALESCE($6, total_seats),
-       available_seats = CASE
-         WHEN $6::integer IS NOT NULL THEN
-           $6 - (
-             SELECT COALESCE(SUM(tickets_booked), 0)
-             FROM bookings
-             WHERE event_id = $8 AND status = 'confirmed'
-           )
-         ELSE available_seats
-       END,
-       price = COALESCE($7, price),
-       updated_at = CURRENT_TIMESTAMP
-     WHERE id = $8
-       AND (
-         $6::integer IS NULL OR
-         $6 >= (
-           SELECT COALESCE(SUM(tickets_booked), 0)
-           FROM bookings
-           WHERE event_id = $8 AND status = 'confirmed'
-         )
-       )
+     SET ${assignments.join(", ")},
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id = $${idParameter}
+       ${seatCondition}
      RETURNING *`,
-    [title, description, category, date, location, total_seats, price, id]
+    values
   );
 
   return result.rows[0];

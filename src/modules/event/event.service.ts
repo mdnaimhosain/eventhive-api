@@ -47,16 +47,7 @@ const updateEventDetails = async (
     price?: number;
   }
 ) => {
-  return await updateEvent(
-    id,
-    data.title,
-    data.description,
-    data.category,
-    data.date,
-    data.location,
-    data.total_seats,
-    data.price
-  );
+  return await updateEvent(id, data);
 };
 const deleteEventsDetails = async(id:number)=>{
     return await deleteEvent(id)

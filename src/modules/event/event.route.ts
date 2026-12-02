@@ -19,8 +19,8 @@ router.get("/:id", getEventDetailsController);
 
 router.post("/", authMiddleware, organizerMiddleware, createEventsController);
 
-router.patch("/:id",authMiddleware,organizerMiddleware,updateEventController);
+router.patch("/:id", authMiddleware, updateEventController);
 
-router.delete("/:id",authMiddleware,organizerMiddleware,deleteEventController);
+router.delete("/:id", authMiddleware, deleteEventController);
 
 export default router;

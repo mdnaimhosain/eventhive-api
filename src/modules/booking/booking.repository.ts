@@ -1,5 +1,5 @@
 
-import pool from "../../config/db";
+import {pool} from "../../config/db";
 import appError from "../../utils/appError";
 
 const createBooking = async (

@@ -1,8 +1,9 @@
-import pool from "../../config/db";
+import  { pool } from "../../config/db";
 import appError from "../../utils/appError";
 
 const getUserByEmail = async (email: string) => {
-  const result = await pool.query(
+  const result = await pool
+  .query(
     "SELECT id, name, email, password, role FROM users WHERE email = $1",
     [email]
   );

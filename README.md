@@ -181,36 +181,33 @@ Stores ticket booking information.
 
 ---
 
- Installation & Setup
+## Installation & Setup
 
-Follow these steps to run the project locally.
+Requirements: Node.js 22.x or 24.x and PostgreSQL.
 
+1. Install dependencies:
 
+   ```bash
+   npm install
+   ```
 
+2. Create the local environment file:
 
- 3. Configure Environment Variables
+   ```bash
+   cp .env.example .env
+   ```
 
-Create a `.env` file in the root directory.
+3. Set `DATABASE_URL`, `JWT_SECRET`, and `JWT_EXPIRES_IN` in `.env`. Keep this
+   file private and never commit it.
+4. Create an empty PostgreSQL database. The application creates the required
+   tables on startup using `src/config/db.ts`.
+5. Start the development server:
 
-Add the following variables:
+   ```bash
+   npm run dev
+   ```
 
-```env
-PORT=4000
-DATABASE_URL=your_postgresql_connection_string
-JWT_SECRET=your_jwt_secret
-JWT_EXPIRES_IN=7d
-```
-
-You can use `.env.example` as a reference.
-
- 4. Set Up PostgreSQL Database
-
-- Create a PostgreSQL database.
-- Open your PostgreSQL database.
-- Execute the SQL commands from `schema.sql`.
-- Add your database connection string to the `.env` file.
-
-### 5. Run the Development Server
+   For a production bundle, run `npm run build` and then `npm start`.
 
 
 ## API Documentation
@@ -418,6 +415,23 @@ When a booking is cancelled, the booking status changes to `cancelled` and the b
 
 Success Status:** `200 OK`
 
+### Success Response Data
+
+All successful responses use `{ "success": true, "message": "...", "data": ... }`.
+
+| Endpoint | `data` shape |
+|---|---|
+| `POST /api/v1/auth/signup` | `{ id, name, email, role, created_at, updated_at }` |
+| `POST /api/v1/auth/login` | `{ token, user: { id, name, email, role } }` |
+| `POST /api/v1/events` | Event fields: `id, title, description, category, date, location, total_seats, available_seats, price, organizer_id, created_at, updated_at` |
+| `GET /api/v1/events` | Array of event fields listed above |
+| `GET /api/v1/events/:id` | Event fields above plus `organizer: { id, name, email }` |
+| `PATCH /api/v1/events/:id` | Updated event fields listed above |
+| `DELETE /api/v1/events/:id` | `null` |
+| `POST /api/v1/bookings` | `{ id, event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at }` |
+| `GET /api/v1/bookings` | Array of `{ id, event: { id, title, date, location }, tickets_booked, total_price, status, created_at }` |
+| `PATCH /api/v1/bookings/:id/cancel` | `{ id, event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at }` |
+
 ---
 
  Authentication
@@ -428,7 +442,9 @@ After a successful login, the API returns an authentication token.
 
 For protected routes, include the token in the request header:
 
-``
+```http
+Authorization: Bearer <JWT_TOKEN>
+```
 
 The API also supports sending the token without the `Bearer` prefix.
 

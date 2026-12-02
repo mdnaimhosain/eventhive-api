@@ -171,6 +171,16 @@ const updateEventController = async (
       throw new appError("Validation Error", 400, errors);
     }
 
+    const existingEvent = await getEventsDetails(id);
+
+    if (!existingEvent) {
+      throw new appError("Event not found", 404);
+    }
+
+    if (existingEvent.organizer_id !== req.user!.id) {
+      throw new appError("Forbidden", 403);
+    }
+
     const {
       title,
       description,
@@ -255,16 +265,6 @@ const updateEventController = async (
 
     if (errors.length > 0) {
       throw new appError("Validation Error", 400, errors);
-    }
-
-    const existingEvent = await getEventsDetails(id);
-
-    if (!existingEvent) {
-      throw new appError("Event not found", 404);
-    }
-
-    if (existingEvent.organizer_id !== req.user!.id) {
-      throw new appError("Forbidden", 403);
     }
 
     const event = await updateEventDetails(id, {

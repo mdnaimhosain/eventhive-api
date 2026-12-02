@@ -1,7 +1,7 @@
 
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { env } from "../config/env";
+import { config } from "../config/env";
 import appError from "../utils/appError";
 
 declare global {
@@ -35,7 +35,7 @@ const authMiddleware = (
   }
 
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET);
+    const decoded = jwt.verify(token, config.jwt_secret);
 
     if (
       typeof decoded !== "object" ||
