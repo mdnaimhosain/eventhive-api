@@ -512,7 +512,7 @@ Validation errors follow this response structure:
 
 ## GitHub Repository
 
-**Repository:** https://github.com/mdnaimhosain/eventhive-api
+**Repository:** 
 
 ## Video: 1,  https://drive.google.com/file/d/1uFsjxDXx6g4OIBtZ-orR7-ptr6UT5MWH/view?usp=sharing
 
@@ -521,13 +521,7 @@ Validation errors follow this response structure:
 
 ## Vercel Deployment
 
-Production URL: https://eventhive-api-weld.vercel.app/
+Production URL:https://eventhive-api-weld.vercel.app/
 
-Set `DATABASE_URL`, `JWT_SECRET`, and `JWT_EXPIRES_IN` in the Vercel project's
-Production Environment Variables before deploying. Do not commit `.env`; use
-`.env.example` as a template for local development.
 
-The Vercel function entry point is `src/app.ts`.
-
-<!-- Assignment Done -->
 
