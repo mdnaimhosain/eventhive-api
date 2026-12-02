@@ -512,7 +512,7 @@ Validation errors follow this response structure:
 
 ## GitHub Repository
 
-**Repository:** 
+**Repository:** https://github.com/mdnaimhosain/eventhive-api.git
 
 ## Video: 1,  https://drive.google.com/file/d/1uFsjxDXx6g4OIBtZ-orR7-ptr6UT5MWH/view?usp=sharing
 
