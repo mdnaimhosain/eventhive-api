@@ -1,4 +1,5 @@
 import pool from "../../config/db";
+import appError from "../../utils/appError";
 
 const getUserByEmail = async (email: string) => {
   const result = await pool.query(
@@ -15,14 +16,27 @@ const createUser = async (
   password: string,
   role: string
 ) => {
-  const result = await pool.query(
-    `INSERT INTO users(name, email, password, role)
-     VALUES($1, $2, $3, $4)
-     RETURNING id, name, email, role, created_at, updated_at`,
-    [name, email, password, role]
-  );
+  try {
+    const result = await pool.query(
+      `INSERT INTO users(name, email, password, role)
+       VALUES($1, $2, $3, $4)
+       RETURNING id, name, email, role, created_at, updated_at`,
+      [name, email, password, role]
+    );
 
-  return result.rows[0];
+    return result.rows[0];
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "23505"
+    ) {
+      throw new appError("Email already registered", 409);
+    }
+
+    throw error;
+  }
 };
 
 export { getUserByEmail, createUser };

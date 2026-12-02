@@ -503,7 +503,15 @@ Validation errors follow this response structure:
 ## Video: 2,  https://drive.google.com/file/d/1_un_Bhj2phTIaPtqOHZidrjrvO0lnbL_/view?usp=sharing
 
 
-## Varcel: https://eventhive-api-ocp5.vercel.app/
+## Vercel Deployment
+
+Production URL: https://eventhive-api-weld.vercel.app/
+
+Set `DATABASE_URL`, `JWT_SECRET`, and `JWT_EXPIRES_IN` in the Vercel project's
+Production Environment Variables before deploying. Do not commit `.env`; use
+`.env.example` as a template for local development.
+
+The Vercel function entry point is `src/app.ts`.
 
 <!-- Assignment Done -->
 

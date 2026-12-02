@@ -70,13 +70,17 @@ const createBooking = async (
 const getBookingsByAttendee = async (attendee_id: number) => {
   const result = await pool.query(
     `SELECT
-       bookings.*,
+       bookings.id,
        json_build_object(
          'id', events.id,
          'title', events.title,
          'date', events.date,
          'location', events.location
-       ) AS event
+       ) AS event,
+       bookings.tickets_booked,
+       bookings.total_price,
+       bookings.status,
+       bookings.created_at
      FROM bookings
      JOIN events ON bookings.event_id = events.id
      WHERE bookings.attendee_id = $1
@@ -124,11 +128,13 @@ const cancelBookings = async (id: number, attendee_id: number) => {
       throw new appError("Event date has passed", 400);
     }
 
-    await client.query(
+    const cancelledBookingResult = await client.query(
       `UPDATE bookings
        SET status = 'cancelled',
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $1`,
+       WHERE id = $1
+       RETURNING id, event_id, attendee_id, tickets_booked, total_price,
+                 status, created_at, updated_at`,
       [id]
     );
 
@@ -142,7 +148,7 @@ const cancelBookings = async (id: number, attendee_id: number) => {
 
     await client.query("COMMIT");
 
-    return { ...booking, status: "cancelled" };
+    return cancelledBookingResult.rows[0];
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

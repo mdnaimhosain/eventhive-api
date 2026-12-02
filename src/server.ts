@@ -3,17 +3,16 @@ import app from "./app";
 import { env } from "./config/env";
 import pool from "./config/db";
 
+const startServer = async () => {
+  await pool.query("SELECT NOW()");
+  console.log("Database Connected Successfully");
 
-const connectDB = async()=>{
-  try {
-    await pool.query("SELECT NOW()");
-    console.log("Database Connected Successfully");
-  } catch (error) {
-    console.log("Database Connection Failed:", error);
-  }
-}
-app.listen(env.PORT,()=>{
-    console.log(`Server Is Running SuccessFully on Port:${env.PORT}`)
-})
+  app.listen(env.PORT, () => {
+    console.log(`Server is running successfully on port ${env.PORT}`);
+  });
+};
 
-connectDB();
+startServer().catch((error: unknown) => {
+  console.error("Database connection failed; server was not started.", error);
+  process.exitCode = 1;
+});

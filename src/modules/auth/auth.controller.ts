@@ -8,7 +8,7 @@ const signupController = async (
   next: NextFunction
 ) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role } = req.body || {};
 
     const errors: { field: string; message: string }[] = [];
 
@@ -60,7 +60,7 @@ const loginController = async (
   next: NextFunction
 ) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     const errors: { field: string; message: string }[] = [];
 

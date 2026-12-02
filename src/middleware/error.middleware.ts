@@ -2,14 +2,15 @@ import { Request, Response, NextFunction } from "express";
 import appError from "../utils/appError";
 
 const errorMiddleWare = (
-  err: any,
+  err: unknown,
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
-  const statusCode = err instanceof appError ? err.statusCode : 500;
+  const knownError = err instanceof appError;
+  const statusCode = knownError ? err.statusCode : 500;
 
-  if (err.errors) {
+  if (knownError && err.errors) {
     return res.status(statusCode).json({
       success: false,
       message: "Validation Error",
@@ -19,7 +20,7 @@ const errorMiddleWare = (
 
   res.status(statusCode).json({
     success: false,
-    message: err.message || "Internal Server Error",
+    message: knownError ? err.message : "Internal Server Error",
   });
 };
 

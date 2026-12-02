@@ -12,7 +12,7 @@ const createBookingController = async (
   next: NextFunction
 ) => {
   try {
-    const { event_id, tickets_booked } = req.body;
+    const { event_id, tickets_booked } = req.body || {};
 
     const errors: { field: string; message: string }[] = [];
 
